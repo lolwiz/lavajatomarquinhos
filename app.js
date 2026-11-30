@@ -3,7 +3,7 @@
    Cópia local em cada aparelho para funcionar sem internet. */
 'use strict';
 
-const APP_VERSAO = 'v3';
+const APP_VERSAO = 'v4';
 const ARQ_DADOS = 'marquinhos-dados.json';
 const K_DADOS = 'mk_dados', K_GH = 'mk_gh', K_SESSAO = 'mk_sessao', K_PEND = 'mk_pendente', K_OCULTO = 'mk_oculto';
 
@@ -608,8 +608,6 @@ document.addEventListener('click', e => {
   const id = b.dataset.id, act = b.dataset.act;
   const at = id ? D.atendimentos.find(x => x.id === id) : null;
   switch (act) {
-    case 'menu': document.body.classList.add('menu-aberto'); break;
-    case 'fecharMenu': fecharMenu(); break;
     case 'novo': janelaAtendimento(null, diaSel < hoje() ? hoje() : diaSel); break;
     case 'novoDia': janelaAtendimento(null, diaSel); break;
     case 'editar': janelaAtendimento(id); break;

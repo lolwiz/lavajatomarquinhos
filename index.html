@@ -64,6 +64,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,26,44,.96);backdrop-f
 .topo .tit small{display:block;white-space:nowrap;color:var(--ouro);letter-spacing:2.5px;font-size:10.5px;font-weight:600}
 .selo{font-size:12px;padding:4px 9px;border-radius:20px;background:var(--bg2);border:1.5px solid var(--borda);white-space:nowrap}
 @media(max-width:420px){.topo img{width:40px;height:40px}.topo .tit small{display:block;white-space:nowrap;letter-spacing:1.5px}.topo .tit b{font-size:15px}.selo{font-size:11px;padding:3px 6px}}
+.btn-menu,.lat-x,.lateral button,.lat-fundo{touch-action:manipulation;cursor:pointer}
 .btn-menu{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#2a5a8f;border:1.5px solid #9cc4ec;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .btn-menu:hover{background:#3570ad}
 .aba-atual{max-width:1000px;margin:8px auto 0;font-size:13px;color:var(--sub)}
@@ -218,18 +219,18 @@ footer img{width:46px;border-radius:10px;display:block;margin:0 auto 6px}
 <div id="app" class="hide">
   <header>
     <div class="topo">
-      <button class="btn-menu" data-act="menu" aria-label="Abrir menu">☰</button>
+      <button type="button" class="btn-menu" onclick="abrirMenuLateral()" aria-label="Abrir menu">☰</button>
       <img src="logo.png" alt="">
       <div class="tit"><b>Lava Jato do Marquinhos</b><small id="abaNome">AGENDA</small></div>
       <span id="selo" class="selo">…</span>
     </div>
   </header>
-  <div class="lat-fundo" data-act="fecharMenu"></div>
+  <div class="lat-fundo" onclick="fecharMenuLateral()"></div>
   <aside class="lateral" id="lateral">
     <div class="lat-topo">
       <img src="logo.png" alt="">
       <b>Lava Jato do Marquinhos<small>MENU</small></b>
-      <button class="lat-x" data-act="fecharMenu" aria-label="Fechar menu">✕</button>
+      <button type="button" class="lat-x" onclick="fecharMenuLateral()" aria-label="Fechar menu">✕</button>
     </div>
     <div class="lat-tit">PÁGINAS</div>
     <nav id="abas">
@@ -256,7 +257,12 @@ footer img{width:46px;border-radius:10px;display:block;margin:0 auto 6px}
 </div>
 
 <div id="modal"></div>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script>
+/* Menu lateral funciona mesmo antes do app.js carregar */
+function abrirMenuLateral(){document.body.classList.add('menu-aberto');}
+function fecharMenuLateral(){document.body.classList.remove('menu-aberto');}
+</script>
+<script src="config.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
