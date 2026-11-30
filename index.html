@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lava Jato do Marquinhos – Agenda e Financeiro</title>
+<meta name="theme-color" content="#0b1a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lava Jato MK">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#0b1a2c; --bg2:#0e2138; --card:#12263f; --card2:#173050; --borda:#25446a;
+  --ouro:#d6ab3c; --ouro2:#f1d27a; --prata:#c9d3dd; --txt:#e9eff6; --sub:#9db0c6;
+  --azul:#3a8fd6; --verde:#38b27a; --verm:#e0575b; --amar:#e9b949; --cinza:#6d7f94;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px}
+body{background:radial-gradient(circle at 50% -10%,#1a3a60 0,var(--bg) 55%) fixed;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--bg2);border:1px solid var(--borda);border-radius:10px;padding:10px 11px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ouro)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.btn{background:var(--card2);border:1px solid var(--borda);border-radius:10px;padding:9px 13px;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.ouro{background:linear-gradient(180deg,var(--ouro2),var(--ouro));color:#1b1405;border:0;font-weight:700}
+.btn.verde{background:var(--verde);border:0;color:#fff;font-weight:600}
+.btn.verm{background:transparent;border-color:var(--verm);color:#ff9a9d}
+.btn.peq{padding:6px 9px;font-size:13px;border-radius:8px}
+.btn.full{width:100%;padding:12px}
+.hide{display:none!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.grow{flex:1}
+.muted{color:var(--sub);font-size:13px}
+.right{text-align:right}
+
+/* Telas de entrada */
+.tela{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.caixa-login{background:rgba(18,38,63,.92);border:1px solid var(--borda);border-radius:20px;padding:26px 22px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.caixa-login .logo{width:150px;height:150px;display:block;margin:0 auto 10px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+.caixa-login h1{text-align:center;margin:4px 0 0;font-size:22px;color:var(--prata);letter-spacing:.5px}
+.caixa-login h2{text-align:center;margin:2px 0 14px;font-size:12px;letter-spacing:3px;color:var(--ouro);font-weight:600}
+.chk{display:flex;gap:8px;align-items:center;margin:12px 0;color:var(--sub);font-size:14px}
+.chk input{width:auto}
+.erro{color:#ff9a9d;font-size:14px;min-height:18px;margin-top:8px}
+details{background:var(--bg2);border:1px solid var(--borda);border-radius:10px;padding:8px 12px;margin-top:12px;font-size:13px;color:var(--sub)}
+details summary{cursor:pointer;color:var(--ouro2)}
+details ol{padding-left:18px;margin:8px 0}
+
+/* Cabeçalho */
+header{position:sticky;top:0;z-index:20;background:rgba(11,26,44,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--borda);padding:calc(8px + env(safe-area-inset-top)) 12px 0}
+.topo{display:flex;align-items:center;gap:10px;max-width:1000px;margin:0 auto}
+.topo img{width:46px;height:46px}
+.topo .tit{flex:1;min-width:0}
+.topo .tit b{display:block;font-size:17px;color:var(--prata);line-height:1.15}
+@media(max-width:420px){.topo .tit b{font-size:15px}.selo{font-size:11px;padding:3px 6px}}
+.topo .tit small{color:var(--ouro);letter-spacing:2.5px;font-size:10.5px;font-weight:600}
+.selo{font-size:12px;padding:4px 8px;border-radius:20px;background:var(--bg2);border:1px solid var(--borda);white-space:nowrap}
+.acoes{display:flex;gap:6px;max-width:1000px;margin:8px auto 0;flex-wrap:wrap}
+.acoes .btn{font-size:13px;padding:6px 10px}
+nav{display:flex;gap:4px;max-width:1000px;margin:8px auto 0;overflow-x:auto}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px;color:var(--sub);cursor:pointer;white-space:nowrap;font-weight:600}
+nav button.ativo{color:var(--ouro2);border-bottom-color:var(--ouro)}
+
+main{max-width:1000px;margin:0 auto;padding:14px 12px 30px}
+.card{background:linear-gradient(180deg,var(--card),#10223a);border:1px solid var(--borda);border-radius:16px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--prata);display:flex;align-items:center;gap:8px}
+.card h3 .grow{flex:1}
+.card.alerta{border-color:#8a3b3e;background:linear-gradient(180deg,#2a1a26,#1c1a2c)}
+.card.zap{border-color:#2c6e4f}
+
+/* Calendário */
+.cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal-nav b{flex:1;text-align:center;font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dsem{text-align:center;font-size:11px;color:var(--sub);padding:2px 0}
+.cal .dia{background:var(--bg2);border:1px solid transparent;border-radius:10px;min-height:52px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cal .dia.fora{opacity:.35}
+.cal .dia.hoje{border-color:var(--ouro)}
+.cal .dia.sel{background:var(--card2);border-color:var(--azul);box-shadow:0 0 0 1px var(--azul) inset}
+.cal .dia .n{font-size:14px;font-weight:600}
+.cal .dia .q{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--azul);color:#fff}
+.cal .dia .q.ok{background:var(--verde)}
+.cal .dia .q.pend{background:var(--verm)}
+.legenda{font-size:12px;color:var(--sub);margin-top:8px}
+
+.resumo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.resumo>div{background:var(--bg2);border:1px solid var(--borda);border-radius:12px;padding:10px}
+.resumo .t{font-size:12px;color:var(--ouro);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.resumo .l{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}
+
+/* Atendimentos */
+.at{background:var(--bg2);border:1px solid var(--borda);border-left:4px solid var(--azul);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.at.s-concluido{border-left-color:var(--verde)}
+.at.s-pendente{border-left-color:var(--amar)}
+.at.s-falta{border-left-color:var(--verm);opacity:.75}
+.at.s-cancelado{border-left-color:var(--cinza);opacity:.6}
+.at .l1{display:flex;gap:8px;align-items:center}
+.at .hora{font-weight:800;color:var(--ouro2);font-size:16px}
+.at .nome{font-weight:700;flex:1}
+.at .l2{font-size:13px;color:var(--sub);margin-top:3px}
+.at .bts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700;white-space:nowrap}
+.tag.pendente{background:#4a3c14;color:#ffd970}
+.tag.confirmado{background:#173e63;color:#8fc8ff}
+.tag.concluido{background:#14432f;color:#7ee0ad}
+.tag.falta{background:#4c1d22;color:#ff9a9d}
+.tag.cancelado{background:#2c3644;color:#aab6c4}
+.placa{font-family:ui-monospace,Menlo,Consolas,monospace;background:#dfe5ec;color:#0b1a2c;border-radius:4px;padding:0 5px;font-size:12px;font-weight:700}
+.vazio{color:var(--sub);text-align:center;padding:14px;font-size:14px}
+
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;border-radius:30px;padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+
+/* Indicadores */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.kpi{background:var(--bg2);border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
+.kpi small{color:var(--sub);font-size:12px}
+.kpi b{display:block;font-size:19px;margin-top:3px}
+.kpi.dest b{color:var(--ouro2)}
+.kpi.pos b{color:#7ee0ad}
+.kpi.neg b{color:#ff9a9d}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--borda);text-align:left}
+th{color:var(--sub);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tab-scroll{overflow-x:auto}
+.ent{color:#7ee0ad}.sai{color:#ff9a9d}.aj{color:#8fc8ff}
+.saldo{font-size:30px;font-weight:800;color:var(--ouro2);margin:4px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--borda);background:var(--bg2);cursor:pointer;font-size:13px;white-space:nowrap}
+.seg button.ativo{background:var(--ouro);color:#1b1405;border-color:var(--ouro);font-weight:700}
+.taxa-in{width:84px;text-align:right;padding:6px 8px}
+.preco-in{width:110px;text-align:right;padding:6px 8px}
+
+/* Valores ocultos */
+body.oculto .v{filter:blur(7px);user-select:none}
+
+/* Janela (modal) */
+.fundo{position:fixed;inset:0;background:rgba(3,10,20,.72);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.fundo{align-items:center}}
+.janela{background:var(--card);border:1px solid var(--borda);border-radius:18px 18px 0 0;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:640px){.janela{border-radius:18px}}
+.janela h3{margin:0 0 6px;color:var(--prata);display:flex;align-items:center}
+.janela h3 span{flex:1}
+.janela .x{background:none;border:0;font-size:22px;color:var(--sub);cursor:pointer}
+.pg-linha{display:grid;grid-template-columns:1fr 110px 36px;gap:6px;margin-bottom:6px}
+.totais{background:var(--bg2);border-radius:10px;padding:10px;margin:10px 0;font-size:14px}
+.totais div{display:flex;justify-content:space-between;margin:2px 0}
+.msg-prev{white-space:pre-wrap;background:#0d2a22;border:1px solid #2c6e4f;border-radius:12px;padding:12px;font-size:14px;margin:8px 0}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0d2a22;border:1px solid var(--verde);color:#c9f5df;padding:10px 16px;border-radius:12px;z-index:80;font-size:14px;max-width:90vw;text-align:center}
+
+footer{text-align:center;padding:20px 12px 90px;color:var(--sub);font-size:12px}
+footer img{width:46px;border-radius:10px;display:block;margin:0 auto 6px;opacity:.95}
+</style>
+</head>
+<body>
+
+<!-- 1. Senha -->
+<div id="telaSenha" class="tela hide">
+  <div class="caixa-login">
+    <img class="logo" src="logo.png" alt="Lava Jato do Marquinhos">
+    <h1>Lava Jato do Marquinhos</h1>
+    <h2>AGENDA E FINANCEIRO</h2>
+    <label for="inSenha">Senha</label>
+    <input id="inSenha" type="password" autocomplete="current-password">
+    <label class="chk"><input id="chkManter" type="checkbox" checked> Manter conectado neste aparelho</label>
+    <button id="btEntrar" class="btn ouro full">Entrar</button>
+    <div id="erroSenha" class="erro"></div>
+  </div>
+</div>
+
+<!-- 2. Configuração do GitHub (uma vez por aparelho) -->
+<div id="telaGit" class="tela hide">
+  <div class="caixa-login">
+    <img class="logo" src="logo.png" alt="" style="width:110px;height:110px">
+    <h1>Conectar este aparelho</h1>
+    <h2>FEITO UMA VEZ SÓ</h2>
+    <label for="inUser">Usuário do GitHub</label>
+    <input id="inUser" autocapitalize="none" autocorrect="off" placeholder="ex.: lolwiz">
+    <label for="inRepo">Repositório dos dados (privado)</label>
+    <input id="inRepo" autocapitalize="none" autocorrect="off" value="marquinhos-dados">
+    <label for="inToken">Token de acesso do GitHub</label>
+    <input id="inToken" type="password" autocapitalize="none" autocorrect="off" placeholder="github_pat_...">
+    <details>
+      <summary>Como criar o repositório e o token?</summary>
+      <ol>
+        <li>No GitHub, crie um repositório <b>privado</b> chamado <b>marquinhos-dados</b> (marque "Add a README file").</li>
+        <li>Vá em Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
+        <li>Em Repository access, escolha Only select repositories e marque <b>marquinhos-dados</b>.</li>
+        <li>Em Permissions, clique em Add permissions, procure <b>Contents</b> e escolha <b>Read and write</b>.</li>
+        <li>Escolha a validade (Expiration), gere e copie o token. Ele começa com github_pat_.</li>
+      </ol>
+    </details>
+    <label class="chk"><input id="chkLocal" type="checkbox"> Usar só neste aparelho, sem sincronizar com o GitHub</label>
+    <button id="btConectar" class="btn ouro full">Conectar e entrar</button>
+    <div id="erroGit" class="erro"></div>
+  </div>
+</div>
+
+<!-- 3. Painel -->
+<div id="app" class="hide">
+  <header>
+    <div class="topo">
+      <img src="logo.png" alt="">
+      <div class="tit"><b>Lava Jato do Marquinhos</b><small>AGENDA E FINANCEIRO</small></div>
+      <span id="selo" class="selo">…</span>
+    </div>
+    <div class="acoes">
+      <button class="btn" data-act="atualizar">🔄 Atualizar</button>
+      <button class="btn" data-act="ocultar" id="btOcultar">🙈 Ocultar valores</button>
+      <button class="btn" data-act="sair">⏻ Sair</button>
+    </div>
+    <nav id="abas">
+      <button data-aba="agenda" class="ativo">📅 Agenda</button>
+      <button data-aba="financeiro">📊 Financeiro</button>
+      <button data-aba="caixa">💵 Caixa</button>
+      <button data-aba="valores">💲 Valores e taxas</button>
+    </nav>
+  </header>
+  <main id="conteudo"></main>
+  <footer>
+    <img src="letra.png" alt="MK">
+    Lava Jato do Marquinhos · (43) 99629-4352<br>
+    <span id="versao"></span>
+  </footer>
+  <button id="fab" class="btn ouro fab" data-act="novo">＋ Novo agendamento</button>
+</div>
+
+<div id="modal"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
