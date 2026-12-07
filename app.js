@@ -183,9 +183,9 @@ async function verificarAcesso() {
   verificandoAcesso = true;
   try {
     if (!GH || GH.local) throw new Error('Este painel precisa estar conectado ao GitHub para validar o acesso central. O modo somente local não está disponível com a trava de pagamento.');
-    const url = ghRepo(GH) + '/contents/' + ARQ_ACESSO + '?t=' + agora();
+    const url = ghRepo(GH) + '/contents/' + ARQ_ACESSO + '?ref=main&t=' + agora();
     const r = await fetch(url, { headers: ghHead(GH), cache: 'no-store' });
-    if (r.status === 404) throw new Error('O arquivo central de controle (acesso.json) não foi encontrado na raiz do repositório GitHub.');
+    if (r.status === 404) throw new Error('O GitHub não encontrou acesso.json na branch main. Confirme se o arquivo está na raiz do repositório e se o token tem acesso de leitura ao conteúdo.');
     if (!r.ok) throw new Error('Não foi possível validar o acesso no GitHub. ' + erroGH(r.status));
     const j = await r.json();
     const controle = JSON.parse(b64dec(j.content || '') || '{}');
