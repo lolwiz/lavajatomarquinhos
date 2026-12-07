@@ -5,6 +5,7 @@
 
 const APP_VERSAO = 'v4';
 const ARQ_DADOS = 'marquinhos-dados.json';
+const ARQ_ACESSO = 'acesso.json'; // Controle central de pagamento no repositório GitHub
 const K_DADOS = 'mk_dados', K_GH = 'mk_gh', K_SESSAO = 'mk_sessao', K_PEND = 'mk_pendente', K_OCULTO = 'mk_oculto';
 
 /* Tabela InfinitePay (Visa/Mastercard, recebimento em 1 dia útil) */
@@ -121,9 +122,11 @@ function ghPut(dados, sha) {
 }
 
 let sincronizando = false, deNovo = false, timerPush = null, renderAdiado = false;
+let acessoLiberado = false, painelAberto = false, verificandoAcesso = false;
 function selo(t) { const s = $('#selo'); if (s) s.textContent = t; }
 function atualizarSelo() { if (!GH || GH.local) return selo('📱 Só neste aparelho'); selo(localStorage.getItem(K_PEND) ? '🟡 Salvando…' : '🟢 Sincronizado'); }
 async function sincronizar() {
+  if (!acessoLiberado) return;
   if (!GH || GH.local) { if (!D.config.taxasV3) { migrarTaxas(); salvarLocal(); render(); } atualizarSelo(); return; }
   if (sincronizando) { deNovo = true; return; }
   sincronizando = true; selo('🔄 Sincronizando…');
@@ -160,6 +163,58 @@ function salvar() { agendarSync(); render(); }
 function upsert(lista, obj) { obj.atualizadoEm = agora(); const i = D[lista].findIndex(x => x.id === obj.id); if (i >= 0) D[lista][i] = obj; else D[lista].push(obj); }
 function excluir(lista, id) { const o = D[lista].find(x => x.id === id); if (o) { o.excluido = true; o.atualizadoEm = agora(); } }
 
+/* Controle central de acesso */
+function telaControleAcesso(titulo, mensagem) {
+  let el = $('#bloqueioAcesso');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'bloqueioAcesso';
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(10,14,20,.97);color:#fff;font-family:Arial,sans-serif;text-align:center;';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<div style="width:min(100%,440px);padding:30px 24px;border:1px solid #394452;border-radius:18px;background:#171e28;box-shadow:0 18px 60px #0008"><div style="font-size:48px;margin-bottom:14px">🔒</div><div style="font-size:12px;letter-spacing:2px;color:#e2b65c;font-weight:700;margin-bottom:12px">LAVA JATO DO MARQUINHOS</div><h1 style="font-size:22px;line-height:1.25;margin:0 0 14px">${esc(titulo)}</h1><p style="font-size:15px;line-height:1.65;color:#d4dbe4;margin:0">${esc(mensagem)}</p><div style="font-size:12px;color:#8793a3;margin-top:24px">O acesso será verificado automaticamente.</div></div>`;
+}
+function removerTelaControleAcesso() {
+  const el = $('#bloqueioAcesso');
+  if (el) el.remove();
+}
+async function verificarAcesso() {
+  if (verificandoAcesso) return false;
+  verificandoAcesso = true;
+  try {
+    if (!GH || GH.local) throw new Error('Este painel precisa estar conectado ao GitHub para validar o acesso central. O modo somente local não está disponível com a trava de pagamento.');
+    const url = ghRepo(GH) + '/contents/' + ARQ_ACESSO + '?t=' + agora();
+    const r = await fetch(url, { headers: ghHead(GH), cache: 'no-store' });
+    if (r.status === 404) throw new Error('O arquivo central de controle (acesso.json) não foi encontrado na raiz do repositório GitHub.');
+    if (!r.ok) throw new Error('Não foi possível validar o acesso no GitHub. ' + erroGH(r.status));
+    const j = await r.json();
+    const controle = JSON.parse(b64dec(j.content || '') || '{}');
+    if (controle.liberado !== true) {
+      acessoLiberado = false;
+      telaControleAcesso('ACESSO TEMPORARIAMENTE BLOQUEADO', controle.mensagem || 'O acesso a este painel está temporariamente suspenso por falta de pagamento. Assim que o pagamento for identificado, seu acesso será liberado.');
+      return false;
+    }
+    acessoLiberado = true;
+    removerTelaControleAcesso();
+    return true;
+  } catch (e) {
+    acessoLiberado = false;
+    telaControleAcesso('NÃO FOI POSSÍVEL VALIDAR O ACESSO', e.message || 'Verifique sua conexão com a internet e tente novamente.');
+    return false;
+  } finally {
+    verificandoAcesso = false;
+  }
+}
+async function verificarEAtualizar() {
+  const estavaLiberado = acessoLiberado;
+  const ok = await verificarAcesso();
+  if (ok && !estavaLiberado && painelAberto) {
+    render(); atualizarSelo(); sincronizar();
+  } else if (ok && painelAberto) {
+    sincronizar();
+  }
+}
+
 /* Entrada */
 function mostrar(id) { ['telaSenha', 'telaGit', 'app'].forEach(t => $('#' + t).classList.toggle('hide', t !== id)); }
 function iniciar() {
@@ -193,8 +248,13 @@ $('#btConectar').onclick = async () => {
   } catch (e) { erro.textContent = e.message; }
   bt.disabled = false; bt.textContent = 'Conectar e entrar';
 };
-function abrirPainel() {
+async function abrirPainel() {
+  painelAberto = true;
+  acessoLiberado = false;
   mostrar('app');
+  telaControleAcesso('VERIFICANDO ACESSO', 'Aguarde enquanto confirmamos a situação do seu acesso.');
+  const ok = await verificarAcesso();
+  if (!ok) return;
   const o = localStorage.getItem(K_OCULTO) === '1';
   document.body.classList.toggle('oculto', o);
   $('#btOcultar').textContent = o ? '👁️ Mostrar valores' : '🙈 Ocultar valores';
@@ -634,15 +694,15 @@ document.addEventListener('click', e => {
     case 'msgPadrao': D.config[b.dataset.k] = b.dataset.k === 'msgPronto' ? MSG_PRONTO : MSG_LEMBRETE; D.config.atualizadoEm = agora(); salvar(); break;
     case 'atualizar': fecharMenu(); sincronizar().then(() => toast('Atualizado 🔄')); break;
     case 'ocultar': { const o = document.body.classList.toggle('oculto'); localStorage.setItem(K_OCULTO, o ? '1' : '0'); b.textContent = o ? '👁️ Mostrar valores' : '🙈 Ocultar valores'; break; }
-    case 'sair': fecharMenu(); localStorage.removeItem(K_SESSAO); sessionStorage.removeItem(K_SESSAO); mostrar('telaSenha'); break;
+    case 'sair': fecharMenu(); painelAberto = false; acessoLiberado = false; removerTelaControleAcesso(); localStorage.removeItem(K_SESSAO); sessionStorage.removeItem(K_SESSAO); mostrar('telaSenha'); break;
     case 'backup': { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' })); a.download = 'lava-jato-backup-' + hoje() + '.json'; a.click(); break; }
-    case 'desconectar': if (confirm('Desconectar este aparelho do GitHub? Os dados continuam no GitHub.')) { localStorage.removeItem(K_GH); GH = null; mostrar('telaGit'); } break;
+    case 'desconectar': if (confirm('Desconectar este aparelho do GitHub? Os dados continuam no GitHub.')) { painelAberto = false; acessoLiberado = false; removerTelaControleAcesso(); localStorage.removeItem(K_GH); GH = null; mostrar('telaGit'); } break;
   }
 });
 
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#app').classList.contains('hide')) sincronizar(); });
-setInterval(() => { if (!document.hidden && !$('#app').classList.contains('hide')) sincronizar(); }, 60000);
-document.addEventListener('focusout', () => setTimeout(() => { if (renderAdiado) renderSeguro(); }, 300));
-window.addEventListener('online', () => sincronizar());
+document.addEventListener('visibilitychange', () => { if (!document.hidden && painelAberto) verificarEAtualizar(); });
+setInterval(() => { if (!document.hidden && painelAberto) verificarEAtualizar(); }, 60000);
+document.addEventListener('focusout', () => setTimeout(() => { if (renderAdiado && acessoLiberado) renderSeguro(); }, 300));
+window.addEventListener('online', () => { if (painelAberto) verificarEAtualizar(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 iniciar();
