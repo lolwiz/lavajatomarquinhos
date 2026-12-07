@@ -5,7 +5,8 @@
 
 const APP_VERSAO = 'v4';
 const ARQ_DADOS = 'marquinhos-dados.json';
-const ARQ_ACESSO = 'acesso.json'; // Controle central de pagamento no repositório GitHub
+const ARQ_ACESSO = 'acesso.json'; // Controle central de pagamento
+const REPO_ACESSO = 'lavajatomarquinhos'; // Repositório do site; os dados continuam em marquinhos-dados
 const K_DADOS = 'mk_dados', K_GH = 'mk_gh', K_SESSAO = 'mk_sessao', K_PEND = 'mk_pendente', K_OCULTO = 'mk_oculto';
 
 /* Tabela InfinitePay (Visa/Mastercard, recebimento em 1 dia útil) */
@@ -183,9 +184,9 @@ async function verificarAcesso() {
   verificandoAcesso = true;
   try {
     if (!GH || GH.local) throw new Error('Este painel precisa estar conectado ao GitHub para validar o acesso central. O modo somente local não está disponível com a trava de pagamento.');
-    const url = ghRepo(GH) + '/contents/' + ARQ_ACESSO + '?ref=main&t=' + agora();
+    const url = `https://api.github.com/repos/${encodeURIComponent(GH.user)}/${encodeURIComponent(REPO_ACESSO)}/contents/${ARQ_ACESSO}?ref=main&t=${agora()}`;
     const r = await fetch(url, { headers: ghHead(GH), cache: 'no-store' });
-    if (r.status === 404) throw new Error('O GitHub não encontrou acesso.json na branch main. Confirme se o arquivo está na raiz do repositório e se o token tem acesso de leitura ao conteúdo.');
+    if (r.status === 404) throw new Error(`O GitHub não encontrou acesso.json em ${GH.user}/${REPO_ACESSO}, na branch main. Confirme se o arquivo está na raiz desse repositório e se o token tem acesso a ele.`);
     if (!r.ok) throw new Error('Não foi possível validar o acesso no GitHub. ' + erroGH(r.status));
     const j = await r.json();
     const controle = JSON.parse(b64dec(j.content || '') || '{}');

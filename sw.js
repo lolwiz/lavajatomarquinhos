@@ -1,7 +1,7 @@
 /* Lava Jato do Marquinhos – modo offline.
    A cada atualização do site no GitHub, aumente o número da VERSAO abaixo. */
-const VERSAO = 'mk-v4';
-const ARQUIVOS = ['./', 'index.html', 'app.js?v=4', 'config.js?v=4', 'manifest.json', 'logo.png', 'letra.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const VERSAO = 'mk-v5';
+const ARQUIVOS = ['./', 'index.html', 'app.js?v=5', 'config.js?v=4', 'manifest.json', 'logo.png', 'letra.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
 });
